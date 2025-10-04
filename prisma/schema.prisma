@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(200)
+  password   String   @db.VarChar(200)
+  userType   String   @db.VarChar(50)
+
+  package    Package[]
+}
+
+model Package {
+  id          String  @id @default(uuid()) @db.Uuid
+  ETA         DateTime
+  weight      Float
+  fragile     Boolean
+  dispatchDate DateTime
+  notes       String? @db.VarChar(250)
+
+  userId      String  @db.Uuid
+  statusId    String  @db.Uuid
+  destinationId String @db.Uuid
+  locationId  String @db.Uuid
+  originId    String @db.Uuid
+
+  user        User    @relation(fields: [userId], references: [id]) 
+  status      PackageStatus @relation(fields: [statusId], references: [id])
+  destination Address @relation(fields: [destinationId], references: [id])
+  location    Location @relation("locationfk", fields: [locationId], references: [id])
+  origin      Location @relation("originfk", fields: [originId], references: [id])
+}
+
+model PackageStatus {
+  id          String  @id @default(uuid()) @db.Uuid
+  arrived     String  @db.VarChar(100)
+  canceled    String  @db.VarChar(100)
+  transit     String  @db.VarChar(100)
+
+  package     Package[]
+}
+
+model Location {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String @db.VarChar(150)
+
+  location    Package[] @relation("locationfk")
+  origin      Package[] @relation("originfk") 
+
+}
+
+model Address {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String @db.VarChar(150)
+
+  package     Package[]
+}
