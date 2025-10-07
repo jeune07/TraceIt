@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 
 type Props = Promise<{ packageId: string }>;
 
+// this method get the package upon request from the user using the id from the package
+
 export async function GET(
     request: Request,
     { params }: { params: Props }
@@ -11,7 +13,7 @@ export async function GET(
         const { packageId } = await params;
 
         const packge = await prisma.Package.findUnique({
-            where: { id: packageId},
+            where: { id: packageId },
             select: {
                 ETA: true,
                 weight: true,
@@ -34,6 +36,8 @@ export async function GET(
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
+
+// this method updates the package, this is done by a post office worker
 
 
 export async function PUT(
@@ -84,6 +88,9 @@ export async function PUT(
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
+
+
+// this method deletes the package, this is done by a post office worker
 
 export async function DELETE(
     request: Request,

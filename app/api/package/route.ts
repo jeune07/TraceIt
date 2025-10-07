@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
+// This method creates a new package from one of the post offices
+
 export async function POST(req: NextRequest) {
     const body =  await req.json();
 

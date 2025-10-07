@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { stat } from "fs";
-import { connect } from "http2";
 import { NextResponse } from "next/server";
 
 type Props = Promise<{ packageId: string }>;
+
+// This method changes the location of the package to send it to the next post office
+// it also has the option to change the status to canceled or arrived
 
 export async function PUT(
     request: Request,

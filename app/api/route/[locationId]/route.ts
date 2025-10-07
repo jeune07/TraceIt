@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 
 type Props = Promise<{ locationId: string }>;
 
+// this method gets the packages that are in the current location and also
+// provides the list of the rest of the locations so that the post office
+// worker can send the package to another office
+
 export async function GET(
     request: Request,
     { params }: { params: Props }
