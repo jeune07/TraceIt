@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     } = body;
 
     try {
-        const newPackageStatus = await prisma.PackageStatus.create({
+        const newPackageStatus = await prisma.packageStatus.create({
             data: {
                 arrived: false,
                 canceled: false,
@@ -27,13 +27,13 @@ export async function POST(req: NextRequest) {
             }
         });
 
-        const newAddress = await prisma.Address.create({
+        const newAddress = await prisma.address.create({
             data: {
                 name: address
             }
         });
 
-        const newPackage = await prisma.Package.create({
+        const newPackage = await prisma.package.create({
             data: {
                 ETA,
                 weight,

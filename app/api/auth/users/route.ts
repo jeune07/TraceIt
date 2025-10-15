@@ -6,7 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
 
 export async function GET(req: Request) {
   try {
-    const authHeader = req.headers.get("authorization");
+    const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      select: { id: true, email: true, createdAt: true },
+      select: { id: true, name: true, email: true },
     });
 
     return NextResponse.json(user);

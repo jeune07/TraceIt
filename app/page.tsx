@@ -8,7 +8,7 @@ export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (token) {
       setIsAuthenticated(true)
     } else {
@@ -40,12 +40,6 @@ export default function Home() {
                 className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
               >
                 View Packages
-              </button>
-              <button
-                onClick={() => router.push('/location')}
-                className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-              >
-                Location Management
               </button>
               <button
                 onClick={() => {

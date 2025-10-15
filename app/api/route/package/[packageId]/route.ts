@@ -22,7 +22,7 @@ export async function PUT(
     try {
         const { packageId } = await params;
 
-        const updatedPackage = await prisma.Package.update({
+        const updatedPackage = await prisma.package.update({
             where: { id: packageId },
             data: {
                 notes,
@@ -33,7 +33,7 @@ export async function PUT(
         if (status != null) {
             if (status == "arrived")
             {
-                const packageStatus = await prisma.PackageStatus.update({
+                const packageStatus = await prisma.packageStatus.update({
                     where: { id: statusId },
                     data: {
                         arrived: true,
@@ -42,7 +42,7 @@ export async function PUT(
                 })
             } else if (status == "canceled")
             {
-                const packageStatus = await prisma.PackageStatus.update({
+                const packageStatus = await prisma.packageStatus.update({
                     where: { id: statusId },
                     data: {
                         canceled: true,

@@ -22,7 +22,7 @@ export default function LoginPage() {
 
   const handleKeyEvents = (e: React.KeyboardEvent<HTMLInputElement>) => {
     // CapsLock hint (works in most browsers)
-    setCapsLock((e as any).getModifierState?.('CapsLock') ?? false)
+    setCapsLock((e).getModifierState?.('CapsLock') ?? false)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,8 +42,7 @@ export default function LoginPage() {
 
       // Optional: surface rate-limit messaging
       const retryAfter = response.headers.get('Retry-After') ?? undefined
-      const data = await response.json().catch(() => ({}))
-
+      const data = await response.json()
       if (response.ok) {
         // ❗ Prefer httpOnly cookie from the server (best practice).
         // If you *must* use a token in the browser, consider sessionStorage
@@ -51,7 +50,7 @@ export default function LoginPage() {
         if (data?.token) {
           sessionStorage.setItem('token', data.token)
         }
-        router.push('/')
+        router.push("/")
       } else {
         setError(data?.error || (retryAfter ? `Too many attempts. Try again in ${retryAfter}s.` : 'Login failed.'))
       }

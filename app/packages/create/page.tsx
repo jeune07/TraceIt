@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { Location, User } from '@/lib/utils'
 
 export default function CreatePackage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [users, setUsers] = useState<any[]>([])
-  const [locations, setLocations] = useState<any[]>([])
+  const [users, setUsers] = useState<User[]>([])
+  const [locations, setLocations] = useState<Location[]>([])
   
   const [formData, setFormData] = useState({
     ETA: '',
@@ -23,7 +24,7 @@ export default function CreatePackage() {
   })
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (!token) {
       router.push('/login')
       return
@@ -36,9 +37,9 @@ export default function CreatePackage() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('/api/auth/users', {
+      const response = await fetch('/api/auth/customers', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         }
       })
       if (response.ok) {
@@ -51,14 +52,15 @@ export default function CreatePackage() {
   }
 
   const fetchLocations = async () => {
-    // Mock locations for now since we don't have an endpoint to get all locations
-    setLocations([
-      { id: 'loc1', name: 'Main Post Office' },
-      { id: 'loc2', name: 'North Branch' },
-      { id: 'loc3', name: 'South Branch' },
-      { id: 'loc4', name: 'East Branch' },
-      { id: 'loc5', name: 'West Branch' }
-    ])
+    try {
+      const response = await fetch('/api/route/locations')
+      if (response.ok) {
+        const data = await response.json()
+        setLocations(data)
+      }
+    } catch (err) {
+      console.error('Failed to fetch users')
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -86,7 +88,7 @@ export default function CreatePackage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         },
         body: JSON.stringify(packageData)
       })
@@ -146,11 +148,13 @@ export default function CreatePackage() {
                   required
                 >
                   <option value="">Select Customer</option>
-                  {users.map(user => (
-                    <option key={user.id} value={user.id}>
-                      {user.name} ({user.email})
-                    </option>
-                  ))}
+                  {Array.isArray(users) &&
+                    users.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} ({u.email})
+                      </option>
+                    ))
+                  }
                 </select>
               </div>
 

@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
     const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
 
-    return NextResponse.json({ token });
+    return NextResponse.json({ token }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

@@ -2,19 +2,20 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { GetPackagess, Location } from '@/lib/utils'
 
 export default function LocationManagement() {
   const router = useRouter()
   const [currentLocation, setCurrentLocation] = useState('')
-  const [locations, setLocations] = useState<any[]>([])
-  const [packages, setPackages] = useState<any[]>([])
-  const [selectedPackage, setSelectedPackage] = useState<any>(null)
+  const [locations, setLocations] = useState<Location[]>([])
+  const [packages, setPackages] = useState<GetPackagess[]>([])
+  const [selectedPackage, setSelectedPackage] = useState<GetPackagess | null>(null)
   const [targetLocation, setTargetLocation] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (!token) {
       router.push('/login')
       return
@@ -30,7 +31,7 @@ export default function LocationManagement() {
     try {
       const response = await fetch(`/api/route/${currentLocation}`, {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         }
       })
 
@@ -60,7 +61,7 @@ export default function LocationManagement() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         },
         body: JSON.stringify({
           notes: selectedPackage.notes,

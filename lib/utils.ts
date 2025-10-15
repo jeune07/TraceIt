@@ -1,7 +1,7 @@
 export interface PostPackage {
     ETA: Date,
     weight: number,
-    fragile: Boolean,
+    fragile: boolean,
     dispatchDate: Date,
     notes: string,
     userId: string,
@@ -13,7 +13,7 @@ export interface PostPackage {
 export interface UpdatePackage {
     ETA: Date,
     weight: number,
-    fragile: Boolean,
+    fragile: boolean,
     dispatchDate: Date,
     notes: string,
     userId: string,
@@ -24,9 +24,11 @@ export interface UpdatePackage {
 }
 
 export interface GetPackage {
+    id: string,
     ETA: Date,
     weight: number,
     dispatchDate: Date,
+    fragile: boolean,
     notes: string,
     status: Status,
     destination: Location, // Here the re-use of location in address because it has the same parameters
@@ -36,12 +38,39 @@ export interface GetPackage {
 
 interface Status {
     id: string,
-    arrived: Boolean,
-    canceled: Boolean,
-    transit: Boolean
+    arrived: boolean,
+    canceled: boolean,
+    transit: boolean
 }
 
-interface Location {
+export interface GetPackages {
+    id: string,
+    ETA: Date,
+    weight: number,
+    dispatchDate: Date,
+    fragile: boolean,
+    notes: string,
+    status: string,
+    destination: string,
+    location: Location,
+    origin: Location
+}
+
+export interface GetPackagess {
+    id: string,
+    ETA: Date,
+    weight: number,
+    dispatchDate: Date,
+    fragile: boolean,
+    notes: string,
+    status: string,
+    destinationId: string,
+    location: Location,
+    origin: Location
+    statusId: string
+}
+
+export interface Location {
     id: string,
     name: string
 }
@@ -80,4 +109,12 @@ export interface SendPackage {
     destinationId: string,
     statusId: string,
     status: string
+}
+
+
+
+export interface User {
+    id: string,
+    name: string,
+    email: string
 }

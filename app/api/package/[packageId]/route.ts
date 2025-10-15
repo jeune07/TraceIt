@@ -12,7 +12,7 @@ export async function GET(
     try {
         const { packageId } = await params;
 
-        const packge = await prisma.Package.findUnique({
+        const packge = await prisma.package.findUnique({
             where: { id: packageId },
             select: {
                 ETA: true,
@@ -44,45 +44,26 @@ export async function PUT(
     request: Request,
     { params }: { params: Props }
 ) {
-    const body =  await request.json();
-
-    const {
-        ETA,
-        weight,
-        fragile,
-        dispatchDate,
-        notes,
-        userId,
-        addressId,
-        statusId,
-        locationId,
-        originId
-    } = body;
+    const { packageId } = await params;
 
     try {
-        const { packageId } = await params;
+        const pkg = await prisma.package.findUnique({
+        where: { id: packageId },
+        select: { statusId: true },
+    });
 
-        const updatedPackage = await prisma.Package.update({
-            where: { id: packageId },
-            data: {
-                ETA,
-                weight,
-                fragile,
-                dispatchDate,
-                notes,
-                user: { connect: { id: userId } },
-                status: { connect: { id: statusId } },
-                destination: { connect: { id: addressId } },
-                location: { connect: { id: locationId } },
-                origin: { connect: { id: originId } }
-            }
-        })
-        
-        if (!packageId) {
-            return NextResponse.json({ error: 'Package was not found' }, { status: 404 })
-        }
+    if (!pkg) throw new Error("Package not found");
 
-        return NextResponse.json(updatedPackage, { status: 200 });
+    await prisma.packageStatus.update({
+        where: { id: pkg.statusId },
+        data: {
+        arrived: false,
+        transit: false,
+        canceled: true,
+        },
+    });
+
+        return NextResponse.json({ status: 201 });
     } catch (error) {
         console.error("Error editing package:", error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -99,7 +80,7 @@ export async function DELETE(
     try {
         const { packageId } = await params;
 
-        const deletedPackage =  await prisma.Package.delete({
+        const deletedPackage =  await prisma.package.delete({
             where: { id: packageId },
         })
 

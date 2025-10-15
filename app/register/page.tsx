@@ -43,7 +43,7 @@ export default function Register() {
         setError(data.error || 'Registration failed')
       }
     } catch (err) {
-      setError('An error occurred. Please try again.')
+      setError('An error occurred. Please try again. ' + err)
     } finally {
       setLoading(false)
     }

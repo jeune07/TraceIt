@@ -14,7 +14,7 @@ export async function GET(
     try {
         const { locationId } = await params;
 
-        const locations = await prisma.Location.findMany({
+        const locations = await prisma.location.findMany({
             where: { NOT: { id: locationId } },
             select: {
                 id: true,
@@ -24,7 +24,7 @@ export async function GET(
             }
         })
 
-        const packages = await prisma.Package.findMany({
+        const packages = await prisma.package.findMany({
             where: { locationId: locationId },
             select: {
                 id: true,

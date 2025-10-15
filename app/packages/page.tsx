@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { GetPackage, GetPackages } from '@/lib/utils'
 
 export default function PackagesList() {
   const router = useRouter()
-  const [packages, setPackages] = useState<any[]>([])
+  const [packages, setPackages] = useState<GetPackages[]>([])
   const [loading, setLoading] = useState(true)
   const [searchId, setSearchId] = useState('')
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (!token) {
       router.push('/login')
       return

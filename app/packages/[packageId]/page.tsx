@@ -2,17 +2,18 @@
 
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
+import { GetPackage } from '@/lib/utils'
 
 export default function PackageDetails({ params }: { params: Promise<{ packageId: string }> }) {
   const router = useRouter()
   const resolvedParams = use(params)
-  const [packageData, setPackageData] = useState<any>(null)
+  const [packageData, setPackageData] = useState<GetPackage>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updating, setUpdating] = useState(false)
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
+    const token = sessionStorage.getItem('token')
     if (!token) {
       router.push('/login')
       return
@@ -35,7 +36,7 @@ export default function PackageDetails({ params }: { params: Promise<{ packageId
         setError('Package not found')
       }
     } catch (err) {
-      setError('Failed to fetch package details')
+      setError('Failed to fetch package details ' + err)
     } finally {
       setLoading(false)
     }
@@ -43,16 +44,36 @@ export default function PackageDetails({ params }: { params: Promise<{ packageId
 
   const handleStatusUpdate = async (newStatus: string) => {
     setUpdating(true)
-    try {
-      // This would update the package status
-      // You'd need to implement the appropriate endpoint
-      console.log('Updating status to:', newStatus)
-      // Refresh data after update
-      await fetchPackageDetails()
-    } catch (err) {
-      setError('Failed to update package status')
-    } finally {
-      setUpdating(false)
+    if (newStatus === 'canceled') {
+      try {
+        const response = await fetch(`/api/package/${resolvedParams.packageId}`, {
+        method: 'PUT'
+        })
+        if (response.ok) {
+          await fetchPackageDetails()
+        } else {
+          setError('Failed to update package status')
+        }
+      } catch (err) {
+        setError('Failed to update package status ' + err)
+      } finally {
+        setUpdating(false)
+      } 
+    } else {
+      try {
+        const response = await fetch(`/api/package/delivered/${resolvedParams.packageId}`, {
+        method: 'PUT'
+        })
+        if (response.ok) {
+          await fetchPackageDetails()
+        } else {
+          setError('Failed to update package status')
+        }
+      } catch (err) {
+        setError('Failed to update package status ' + err)
+      } finally {
+        setUpdating(false)
+      } 
     }
   }
 
